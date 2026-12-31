@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -112,33 +112,27 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [showRoleMenu, setShowRoleMenu] = useState(false);
 
-  // Auth routes render standalone
-  if (
+  // Auto-redirect unauthenticated visitors straight to /login
+  const isAuthRoute =
     pathname === "/login" ||
     pathname === "/forgot-password" ||
-    pathname === "/activate"
-  ) {
+    pathname === "/activate";
+
+  useEffect(() => {
+    if (hydrated && !isAuthenticated && !isAuthRoute) {
+      router.replace("/login");
+    }
+  }, [hydrated, isAuthenticated, isAuthRoute, router]);
+
+  // Auth routes render standalone
+  if (isAuthRoute) {
     return <>{children}</>;
   }
 
   if (hydrated && !isAuthenticated) {
     return (
       <div className="min-h-screen bg-espresso-dark flex items-center justify-center p-6">
-        <div className="nvd-card max-w-md w-full p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-caramel/40 bg-caramel-muted text-caramel-light font-serif text-xl font-semibold">
-            N
-          </div>
-          <h1 className="font-serif text-2xl text-cream mb-2">Session Signed Out</h1>
-          <p className="text-sm text-cream-muted mb-6">
-            This is a private internal NANDVORA portal. Sign in with your Employee ID or registered email to continue.
-          </p>
-          <button
-            onClick={() => router.push("/login")}
-            className="nvd-btn-primary w-full"
-          >
-            Go to Login
-          </button>
-        </div>
+        <div className="text-sm text-cream-muted">Redirecting to sign in…</div>
       </div>
     );
   }

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { usePortal } from "@/context/PortalContext";
 import { WaterLogoCanvas } from "@/components/WaterLogoCanvas";
 
@@ -14,25 +14,38 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    const q = identifier.trim().toLowerCase();
-    const match = employees.find(
-      (emp) =>
-        emp.email.toLowerCase() === q || emp.employeeId.toLowerCase() === q
-    );
-    if (!match) {
-      setError("No authorized NANDVORA account matches that Employee ID or email.");
+    if (failedAttempts >= 5) {
+      setError("Too many failed attempts. Wait a moment or reset your password.");
       return;
     }
-    if (match.status === "Inactive") {
-      setError("This account has been deactivated. Contact Management or the Founder.");
-      return;
-    }
-    loginAs(match.id, "Web Browser · Single Active Session");
-    router.push("/");
+    setLoading(true);
+    window.setTimeout(() => {
+      const q = identifier.trim().toLowerCase();
+      const match = employees.find(
+        (emp) =>
+          emp.email.toLowerCase() === q || emp.employeeId.toLowerCase() === q
+      );
+      if (!match) {
+        setFailedAttempts((n) => n + 1);
+        setError("No authorized NANDVORA account matches that Employee ID or email.");
+        setLoading(false);
+        return;
+      }
+      if (match.status === "Inactive") {
+        setError("This account has been deactivated. Contact Management or the Founder.");
+        setLoading(false);
+        return;
+      }
+      setFailedAttempts(0);
+      loginAs(match.id, "Web Browser · Single Active Session");
+      router.push("/");
+    }, 320);
   };
 
   return (
@@ -172,9 +185,17 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="mt-2 w-full rounded-full bg-[#0b0b0c] hover:bg-[#19191c] active:scale-[0.99] border border-white/10 px-6 py-3.5 text-sm font-medium text-white shadow-lg transition-all"
+              disabled={loading || failedAttempts >= 5}
+              className="mt-2 w-full rounded-full bg-[#0b0b0c] hover:bg-[#19191c] active:scale-[0.99] disabled:opacity-60 border border-white/10 px-6 py-3.5 text-sm font-medium text-white shadow-lg transition-all inline-flex items-center justify-center gap-2"
             >
-              Sign In
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Signing in…
+                </>
+              ) : (
+                "Sign In"
+              )}
             </button>
           </form>
 

@@ -114,7 +114,7 @@ interface PortalState {
 }
 
 const DEFAULT_STATE: PortalState = {
-  isAuthenticated: true,
+  isAuthenticated: false,
   companyTheme: "espresso",
   currentUserId: "emp-om",
   activeSessionToken: "NVD-SES-891A",
