@@ -18,7 +18,7 @@ It combines the **Espresso & Caramel** design system (plus 3 additional Admin-co
 ### Steps
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/meraj1103/nandvora-portal.git
+   git clone https://github.com/nandvora-official/nandvora-portal.git
    cd nandvora-portal
    ```
 
