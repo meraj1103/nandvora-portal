@@ -63,11 +63,11 @@ export function WaterLogoCanvas({
       const octx = off.getContext("2d");
       if (!octx) return;
 
-      octx.fillStyle = "#050505";
+      octx.fillStyle = "#040405";
       octx.fillRect(0, 0, width, height);
 
-      // Fit logo nicely inside the panel with balanced padding
-      const pad = Math.min(width, height) * 0.08;
+      // Fit logo generously so words have maximum dot resolution
+      const pad = Math.min(width, height) * 0.04;
       const availW = width - pad * 2;
       const availH = height - pad * 2;
       const imgRatio = img.width / (img.height || 1);
@@ -83,11 +83,13 @@ export function WaterLogoCanvas({
       const dx = (width - drawW) / 2;
       const dy = (height - drawH) / 2;
 
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = "high";
       octx.drawImage(img, dx, dy, drawW, drawH);
       const data = octx.getImageData(0, 0, width, height).data;
 
-      // Grid spacing tuned to look crisp & halftone like the reference artwork
-      const step = Math.max(5, Math.min(7, Math.round(Math.min(width, height) / 76)));
+      // Fine 3px halftone grid makes lettering crisp and readable while keeping pure dot aesthetic
+      const step = 3;
       const nextDots: DotCell[] = [];
 
       for (let y = step / 2; y < height; y += step) {
@@ -98,20 +100,27 @@ export function WaterLogoCanvas({
           const r = data[i];
           const g = data[i + 1];
           const b = data[i + 2];
-          // Perceived luminance
-          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-          // Keep a very faint texture everywhere, strong dots on the logo mark
-          if (lum < 0.045) continue;
+          const rawLum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-          // Blend monochrome silver with a subtle hint of the original logo color
+          // S-curve contrast boost: sharp bright letters, calm dark background
+          if (rawLum < 0.07) continue;
+          const lum = Math.min(1, Math.pow((rawLum - 0.06) / 0.88, 0.88));
+
+          // Refined monochrome silver-pearl matching the reference artwork
+          // with a very delicate hint of original violet hue where strongly colored
           const gray = Math.round(lum * 255);
-          const blend = 0.28;
-          const mr = Math.min(255, Math.round(gray * (1 - blend) + r * blend));
-          const mg = Math.min(255, Math.round(gray * (1 - blend) + g * blend));
-          const mb = Math.min(255, Math.round(gray * (1 - blend) + b * blend));
+          const maxCh = Math.max(r, g, b);
+          const minCh = Math.min(r, g, b);
+          const sat = maxCh > 0 ? (maxCh - minCh) / maxCh : 0;
+          const colorHint = sat > 0.25 ? 0.24 : 0.06;
 
-          const baseRadius = Math.max(0.55, Math.pow(lum, 0.82) * (step * 0.44));
+          const mr = Math.min(255, Math.round(gray * (1 - colorHint) + r * colorHint));
+          const mg = Math.min(255, Math.round(gray * (1 - colorHint) + g * colorHint));
+          const mb = Math.min(255, Math.round(gray * (1 - colorHint) + b * colorHint));
+
+          // Crisp dot sizing: bright text forms clean dense dot strokes
+          const baseRadius = Math.max(0.45, lum * (step * 0.45));
           nextDots.push({ x, y, baseRadius, lum, r: mr, g: mg, b: mb });
         }
       }
@@ -140,7 +149,6 @@ export function WaterLogoCanvas({
     ro.observe(canvas);
     resize();
 
-    // Subtle ambient ripple timer so the water feels calm & alive
     let t = 0;
 
     const render = () => {
@@ -152,86 +160,92 @@ export function WaterLogoCanvas({
       const active: Ripple[] = [];
       for (const rip of ripplesRef.current) {
         rip.age += 0.016;
-        const radius = rip.age * rip.speed;
-        if (radius < rip.maxRadius) {
+        if (rip.age * rip.speed < rip.maxRadius) {
           active.push(rip);
         }
       }
       ripplesRef.current = active;
 
-      // Ambient gentle water swell when cursor isn't moving
-      const ambientX = width * 0.5 + Math.sin(t * 0.5) * width * 0.14;
-      const ambientY = height * 0.46 + Math.cos(t * 0.4) * height * 0.1;
+      const rCount = active.length;
+      const radii = new Float32Array(rCount);
+      const fades = new Float32Array(rCount);
+      for (let k = 0; k < rCount; k++) {
+        const rad = active[k].age * active[k].speed;
+        radii[k] = rad;
+        fades[k] = (1 - rad / active[k].maxRadius) * active[k].strength;
+      }
 
-      // Draw halftone logo dots displaced by water ripples
+      // Gentle ambient shimmer center
+      const ambX = width * 0.5 + Math.sin(t * 0.45) * width * 0.1;
+      const ambY = height * 0.46 + Math.cos(t * 0.35) * height * 0.08;
+
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
         let dispX = 0;
         let dispY = 0;
         let crest = 0;
 
-        // Soft ambient micro-ripple
-        const adx = d.x - ambientX;
-        const ady = d.y - ambientY;
+        // Very faint breathing ripple when idle (never blurs the words)
+        const adx = d.x - ambX;
+        const ady = d.y - ambY;
         const adist = Math.sqrt(adx * adx + ady * ady) || 1;
-        const ambWave = Math.sin(adist * 0.045 - t * 2.2) * Math.exp(-adist / 260) * 1.1;
-        dispX += (adx / adist) * ambWave * 0.45;
-        dispY += (ady / adist) * ambWave * 0.45;
+        const ambWave = Math.sin(adist * 0.04 - t * 2.0) * Math.exp(-adist / 260) * 0.35;
+        dispX += (adx / adist) * ambWave;
+        dispY += (ady / adist) * ambWave;
 
-        // Interactive cursor water ripples
-        for (let j = 0; j < active.length; j++) {
-          const rip = active[j];
+        // Interactive cursor / click water ripples
+        for (let k = 0; k < rCount; k++) {
+          const rip = active[k];
           const rx = d.x - rip.x;
           const ry = d.y - rip.y;
-          const dist = Math.sqrt(rx * rx + ry * ry) || 1;
-          const ringRadius = rip.age * rip.speed;
-          const delta = dist - ringRadius;
+          const distSq = rx * rx + ry * ry;
+          const ringR = radii[k];
+          const minR = ringR - 52;
+          const maxR = ringR + 52;
 
-          if (Math.abs(delta) < 62) {
-            const lifeFade = Math.max(0, 1 - ringRadius / rip.maxRadius);
-            const envelope = Math.exp(-(delta * delta) / (2 * 26 * 26));
-            const wave = Math.sin(delta * rip.freq) * envelope * lifeFade * rip.strength;
-            dispX += (rx / dist) * wave;
-            dispY += (ry / dist) * wave;
+          if (distSq > minR * minR && distSq < maxR * maxR) {
+            const dist = Math.sqrt(distSq) || 1;
+            const delta = dist - ringR;
+            const env = Math.exp(-(delta * delta) / 520);
+            const wave = Math.sin(delta * rip.freq) * env * fades[k];
+            const inv = 1 / dist;
+            dispX += rx * inv * wave;
+            dispY += ry * inv * wave;
             crest += Math.abs(wave);
           }
         }
 
-        const drawX = d.x + dispX;
-        const drawY = d.y + dispY;
-        const rBoost = Math.min(1.8, crest * 0.11);
-        const radius = d.baseRadius + rBoost;
-        const alpha = Math.min(1, 0.22 + d.lum * 0.78 + crest * 0.045);
+        const radius = d.baseRadius + (crest > 0 ? Math.min(0.95, crest * 0.075) : 0);
+        const alpha = Math.min(1, d.lum * 0.96 + crest * 0.05);
 
-        // Specular water highlight on ripple crests
-        if (crest > 1.2) {
-          const glow = Math.min(1, (crest - 1.2) * 0.12);
+        if (crest > 0.9) {
+          const glow = Math.min(1, (crest - 0.9) * 0.14);
           const cr = Math.min(255, Math.round(d.r + (255 - d.r) * glow));
           const cg = Math.min(255, Math.round(d.g + (255 - d.g) * glow));
           const cb = Math.min(255, Math.round(d.b + (255 - d.b) * glow));
-          ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(2)})`;
         } else {
-          ctx.fillStyle = `rgba(${d.r},${d.g},${d.b},${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${d.r},${d.g},${d.b},${alpha.toFixed(2)})`;
         }
 
         ctx.beginPath();
-        ctx.arc(drawX, drawY, radius, 0, Math.PI * 2);
+        ctx.arc(d.x + dispX, d.y + dispY, radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Soft left-edge vignette fade to blend smoothly into the frosted glass card
-      const leftFade = ctx.createLinearGradient(0, 0, width * 0.18, 0);
+      // Left edge smooth blend into frosted glass card
+      const leftFade = ctx.createLinearGradient(0, 0, width * 0.14, 0);
       leftFade.addColorStop(0, "rgba(18, 18, 20, 0.85)");
       leftFade.addColorStop(1, "rgba(6, 6, 7, 0)");
       ctx.fillStyle = leftFade;
-      ctx.fillRect(0, 0, width * 0.18, height);
+      ctx.fillRect(0, 0, width * 0.14, height);
 
-      // Draw subtle translucent caustic ripple rings on top
-      for (let j = 0; j < active.length; j++) {
+      // Soft specular water ring highlights
+      for (let j = 0; j < rCount; j++) {
         const rip = active[j];
-        const ringRadius = rip.age * rip.speed;
+        const ringRadius = radii[j];
         const fade = Math.max(0, 1 - ringRadius / rip.maxRadius);
-        ctx.strokeStyle = `rgba(235, 238, 245, ${(fade * 0.14).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(235, 238, 248, ${(fade * 0.14).toFixed(3)})`;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(rip.x, rip.y, ringRadius, 0, Math.PI * 2);
@@ -262,9 +276,9 @@ export function WaterLogoCanvas({
       strength,
       maxRadius,
       speed: 145,
-      freq: 0.14,
+      freq: 0.17,
     });
-    if (ripplesRef.current.length > 14) {
+    if (ripplesRef.current.length > 9) {
       ripplesRef.current.shift();
     }
   };
@@ -274,14 +288,14 @@ export function WaterLogoCanvas({
     const dx = e.clientX - lastMoveRef.current.x;
     const dy = e.clientY - lastMoveRef.current.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    if (now - lastMoveRef.current.t > 38 && dist > 10) {
-      spawnRipple(e.clientX, e.clientY, 8.5, 190);
+    if (now - lastMoveRef.current.t > 40 && dist > 10) {
+      spawnRipple(e.clientX, e.clientY, 8, 185);
       lastMoveRef.current = { x: e.clientX, y: e.clientY, t: now };
     }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    spawnRipple(e.clientX, e.clientY, 15, 290);
+    spawnRipple(e.clientX, e.clientY, 14, 270);
   };
 
   return (
@@ -290,7 +304,7 @@ export function WaterLogoCanvas({
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       className={`block h-full w-full cursor-pointer select-none touch-none ${className}`}
-      aria-label="Interactive NANDVORA logo with water ripple effect"
+      aria-label="Interactive dotted NANDVORA logo with water ripple effect"
     />
   );
 }
