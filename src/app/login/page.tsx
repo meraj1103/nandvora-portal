@@ -194,9 +194,6 @@ export default function LoginPage() {
         {/* Right: Interactive Water-Ripple NANDVORA Logo Panel */}
         <div className="md:col-span-6 relative min-h-[300px] sm:min-h-[380px] md:min-h-[500px] bg-[#060607] overflow-hidden">
           <WaterLogoCanvas src="/img/logo.jpg" />
-          <div className="pointer-events-none absolute bottom-4 right-5 text-[10px] tracking-[0.16em] uppercase text-white/35">
-            Move cursor · Click for ripple
-          </div>
         </div>
       </div>
     </div>
