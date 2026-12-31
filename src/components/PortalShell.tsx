@@ -170,9 +170,11 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       {/* Brand Header */}
       <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-borderbrown px-5">
         <Link href="/" className="flex items-center gap-3 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-caramel/40 bg-caramel-muted text-caramel-light font-serif text-lg font-semibold">
-            N
-          </div>
+          <img
+            src="/img/logo.jpg"
+            alt="NANDVORA"
+            className="h-9 w-9 shrink-0 rounded-full border border-caramel/40 object-cover bg-espresso-deep"
+          />
           {!collapsed && (
             <div className="min-w-0">
               <div className="font-serif text-[17px] font-semibold tracking-wide text-cream leading-tight">
