@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Eye, KeyRound, LogOut, Plus, ShieldAlert, UserMinus, X } from "lucide-react";
 import { PortalShell } from "@/components/PortalShell";
 import { PageHeader } from "@/components/PageHeader";
@@ -153,7 +154,12 @@ export default function EmployeeManagementPage() {
               {employees.map((emp) => (
                 <tr key={emp.id} className="hover:bg-mocha-light/30 transition-colors">
                   <td className="px-5 py-3.5">
-                    <div className="font-medium text-cream">{emp.name}</div>
+                    <Link
+                      href={`/team/${emp.id}`}
+                      className="font-medium text-cream hover:text-caramel-light transition-colors"
+                    >
+                      {emp.name}
+                    </Link>
                     <div className="font-mono text-[11px] text-caramel-light">{emp.employeeId}</div>
                     <div className="text-[11px] text-cream-dim">{emp.email}</div>
                   </td>

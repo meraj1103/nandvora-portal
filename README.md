@@ -82,22 +82,19 @@ This prototype persists changes in your browser's `localStorage`, so **each team
 
 ---
 
-## Pre-Seeded Test Accounts
+## NANDVORA Core Team Accounts
 
-Use any account below on `/login` (any password works in prototype mode; `Inactive` accounts are blocked):
+Use any account below on `/login` (`Inactive` accounts are blocked):
 
 | Role | Name | Permanent Employee ID | Email | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Founder** | Omkar Deshmukh | `NVD-DEC-2026-OM` | `om@nandvora.internal` | Active |
-| **Management** | Priya Joshi | `NVD-DEC-2026-PRIYA` | `priya@nandvora.internal` | Active |
-| **Team Leader** | Anirudha Kulkarni | `NVD-DEC-2026-ANIRUDHA` | `anirudha@nandvora.internal` | Active |
-| **Team Leader** | Meera Patil | `NVD-DEC-2026-MEERA` | `meera@nandvora.internal` | Active |
-| **Team Member** | Rahul Shinde | `NVD-JAN-2027-RAHUL` | `rahul@nandvora.internal` | Active |
-| **Team Member** | Om Gawade | `NVD-DEC-2026-OM-01` | `om.g@nandvora.internal` | Active |
-| **Intern** | Tanvi More | `NVD-DEC-2026-TANVI` | `tanvi@nandvora.internal` | Active |
-| **Intern** | Aditya Sawant | `NVD-DEC-2026-ADITYA` | `aditya@nandvora.internal` | Invited *(test `/activate`)* |
+| **Founder** | Om | `NVD-DEC-2026-OM` | `om@nandvora.internal` | Active |
+| **Management** | Meharaj | `NVD-DEC-2026-MEHARAJ` | `meharaj@nandvora.internal` | Active |
+| **Management** | Bishwajeet | `NVD-DEC-2026-BISHWAJEET` | `bishwajeet@nandvora.internal` | Active |
+| **Team Leader** | Anirudha | `NVD-DEC-2026-ANIRUDHA` | `anirudha@nandvora.internal` | Active |
+| **Team Leader** | Amogh | `NVD-DEC-2026-AMOGH` | `amogh@nandvora.internal` | Active |
 
-Reset all local changes anytime via **Admin & Audit → Reset Demo Data**.
+Reset local changes anytime via **Admin & Audit → Reset Demo Data**.
 
 ---
 

@@ -5,17 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { usePortal } from "@/context/PortalContext";
-import { ROLE_LABELS } from "@/lib/rbac";
 import { WaterLogoCanvas } from "@/components/WaterLogoCanvas";
 
 export default function LoginPage() {
   const router = useRouter();
   const { employees, loginAs } = usePortal();
   const [identifier, setIdentifier] = useState("om@nandvora.internal");
-  const [password, setPassword] = useState("••••••••••••");
+  const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
-  const [showQuick, setShowQuick] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -200,38 +198,6 @@ export default function LoginPage() {
             Move cursor · Click for ripple
           </div>
         </div>
-      </div>
-
-      {/* Subtle Quick-Access Demo Toggle Underneath Card */}
-      <div className="relative z-10 mt-5 text-center">
-        <button
-          type="button"
-          onClick={() => setShowQuick((s) => !s)}
-          className="text-xs text-white/55 hover:text-white/90 underline underline-offset-4 transition-colors"
-        >
-          {showQuick ? "Hide demo accounts" : "Demo quick sign-in"}
-        </button>
-
-        {showQuick && (
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 max-w-2xl">
-            {employees
-              .filter((e) => e.status === "Active")
-              .slice(0, 5)
-              .map((e) => (
-                <button
-                  key={e.id}
-                  type="button"
-                  onClick={() => {
-                    loginAs(e.id, "Web Browser · Quick Switch");
-                    router.push("/");
-                  }}
-                  className="rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 text-xs text-white/80 hover:border-white/40 hover:bg-black/65 hover:text-white backdrop-blur-md transition-all"
-                >
-                  {e.name} <span className="text-white/45">· {ROLE_LABELS[e.role]}</span>
-                </button>
-              ))}
-          </div>
-        )}
       </div>
     </div>
   );

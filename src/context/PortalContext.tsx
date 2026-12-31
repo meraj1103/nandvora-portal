@@ -116,7 +116,7 @@ interface PortalState {
 const DEFAULT_STATE: PortalState = {
   isAuthenticated: true,
   companyTheme: "espresso",
-  currentUserId: "emp-founder",
+  currentUserId: "emp-om",
   activeSessionToken: "NVD-SES-891A",
   employees: INITIAL_EMPLOYEES,
   teams: INITIAL_TEAMS,
@@ -271,7 +271,7 @@ interface PortalContextValue extends PortalState {
   resetDemoData: () => void;
 }
 
-const STORAGE_KEY = "nandvora_portal_v12_state";
+const STORAGE_KEY = "nandvora_portal_v13_team";
 
 const PortalContext = createContext<PortalContextValue | null>(null);
 
@@ -528,7 +528,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           requesterRole: actor.role,
           targetEmployeeName: input.name,
           assignedApproverRole: "management",
-          assignedApproverName: "Priya Joshi",
+          assignedApproverName: "Bishwajeet",
           reason: input.reason,
           details: `Email: ${input.email} · Role: ${ROLE_LABELS[input.role]} · Team: ${team.name}`,
           status: "Pending",
@@ -715,7 +715,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           requesterRole: actor.role,
           targetEmployeeName: emp.name,
           assignedApproverRole: "management",
-          assignedApproverName: "Priya Joshi",
+          assignedApproverName: "Bishwajeet",
           reason,
           details: `Employee ID: ${emp.employeeId} · Team: ${emp.teamName}. Active sessions will be revoked upon approval.`,
           status: "Pending",
@@ -1115,7 +1115,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
             requesterRole: actor.role,
             targetEmployeeName: target.name,
             assignedApproverRole: "founder",
-            assignedApproverName: "Omkar Deshmukh",
+            assignedApproverName: "Om",
             reason: `Update designation to ${patch.designation} in ${team.name}.`,
             details: `Current: ${ROLE_LABELS[target.role]} → Proposed: ${ROLE_LABELS[patch.role]}. Permanent ID ${target.employeeId} unchanged.`,
             status: "Pending",
