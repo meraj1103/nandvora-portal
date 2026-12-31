@@ -148,6 +148,7 @@ export default function LoginPage() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="name@nandvora.internal"
+                autoComplete="username"
                 className="w-full rounded-full border border-white/25 bg-white/10 px-5 py-3 text-sm text-white placeholder:text-white/40 focus:border-white/55 focus:bg-white/15 focus:outline-none transition-colors"
                 required
               />
@@ -169,6 +170,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
+                  autoComplete="current-password"
                   className="w-full rounded-full border border-white/25 bg-white/10 px-5 py-3 pr-11 text-sm text-white placeholder:text-white/40 focus:border-white/55 focus:bg-white/15 focus:outline-none transition-colors"
                   required
                 />

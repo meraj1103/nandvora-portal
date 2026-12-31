@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/ui/Badges";
 import { usePortal } from "@/context/PortalContext";
 import { ROLE_PERMISSIONS } from "@/lib/rbac";
 import { CompanyDocument } from "@/lib/types";
+import { safeExternalUrl } from "@/lib/utils";
 
 export default function DocumentsPage() {
   const {
@@ -106,9 +107,9 @@ export default function DocumentsPage() {
               >
                 <History className="h-3.5 w-3.5" /> Version History
               </button>
-              {doc.externalUrl && (
+              {safeExternalUrl(doc.externalUrl) && (
                 <a
-                  href={doc.externalUrl}
+                  href={safeExternalUrl(doc.externalUrl)!}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nvd-btn-ghost text-xs py-1.5 px-3 text-caramel-light"

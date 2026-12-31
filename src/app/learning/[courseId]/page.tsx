@@ -28,7 +28,7 @@ import { AssignmentStatusBadge, StatusBadge } from "@/components/ui/Badges";
 import { usePortal } from "@/context/PortalContext";
 import { ROLE_PERMISSIONS } from "@/lib/rbac";
 import { CourseAssignment, ResourceType } from "@/lib/types";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate, safeExternalUrl } from "@/lib/utils";
 
 type CourseTab = "details" | "content" | "assignments";
 
@@ -460,9 +460,9 @@ export default function CourseDetailPage({
                                   </span>
                                 </div>
                                 <p className="text-xs text-cream-dim mt-0.5">{res.summary}</p>
-                                {res.url && (
+                                {safeExternalUrl(res.url) && (
                                   <a
-                                    href={res.url}
+                                    href={safeExternalUrl(res.url)!}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="mt-1 inline-flex items-center gap-1 text-[11px] text-caramel-light hover:underline"
