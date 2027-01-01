@@ -317,3 +317,14 @@ export interface CalendarEvent {
   type: "Deadline" | "Meeting" | "Learning" | "Company";
   detail: string;
 }
+
+export interface ChatMessage {
+  id: string;
+  channelType: "global" | "private";
+  senderId: string;
+  senderName: string;
+  senderRole: RoleKey;
+  recipientId?: string; // Required when channelType === "private"
+  body: string;
+  timestamp: string;
+}

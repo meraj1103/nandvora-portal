@@ -478,3 +478,42 @@ create policy "Documents scoped read" on public.documents
 -- Storage buckets (create private bucket named 'nandvora-private' in Supabase dashboard):
 --   Active employees only; offboarded (status = 'Inactive') immediately lose access
 --   because current_employee_id() returns NULL for Inactive users!
+
+-- ----------------------------------------------------------------------------
+-- 8. INTERNAL CHAT (Global + Strict 1-on-1 Private Channels)
+-- ----------------------------------------------------------------------------
+create table public.chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  channel_type text not null check (channel_type in ('global', 'private')),
+  sender_id uuid not null references public.employees(id) on delete cascade,
+  recipient_id uuid references public.employees(id) on delete cascade,
+  body text not null check (char_length(trim(body)) > 0),
+  created_at timestamptz not null default now(),
+  constraint private_requires_recipient check (
+    (channel_type = 'global' and recipient_id is null)
+    or (channel_type = 'private' and recipient_id is not null and recipient_id <> sender_id)
+  )
+);
+
+alter table public.chat_messages enable row level security;
+
+create policy "Chat read global or own private" on public.chat_messages
+  for select using (
+    (channel_type = 'global' and public.current_employee_id() is not null)
+    or (
+      channel_type = 'private'
+      and (
+        sender_id = public.current_employee_id()
+        or recipient_id = public.current_employee_id()
+      )
+    )
+  );
+
+create policy "Chat insert as self" on public.chat_messages
+  for insert with check (sender_id = public.current_employee_id());
+
+create policy "Chat delete own or founder global" on public.chat_messages
+  for delete using (
+    sender_id = public.current_employee_id()
+    or (channel_type = 'global' and public.current_employee_role() = 'founder')
+  );

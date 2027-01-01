@@ -19,6 +19,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  MessageSquare,
   Search,
   Settings,
   Shield,
@@ -50,6 +51,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: "Overview",
     items: [
       { label: "Dashboard", href: "/", icon: LayoutDashboard },
+      { label: "Chat", href: "/chat", icon: MessageSquare },
       { label: "Notifications", href: "/notifications", icon: Bell, badge: "notifications" },
       { label: "Calendar", href: "/calendar", icon: Calendar },
       { label: "Announcements", href: "/announcements", icon: Megaphone },

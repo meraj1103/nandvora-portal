@@ -8,6 +8,7 @@ import {
   INITIAL_ATTENDANCE,
   INITIAL_AUDIT_LOGS,
   INITIAL_CALENDAR,
+  INITIAL_CHAT_MESSAGES,
   INITIAL_COURSES,
   INITIAL_DOCUMENTS,
   INITIAL_EMPLOYEES,
@@ -31,6 +32,7 @@ import {
   AttendanceRecord,
   AuditLogEntry,
   CalendarEvent,
+  ChatMessage,
   CompanyDocument,
   Course,
   CourseModule,
@@ -111,6 +113,7 @@ interface PortalState {
   auditLogs: AuditLogEntry[];
   activity: ActivityEntry[];
   calendar: CalendarEvent[];
+  chatMessages: ChatMessage[];
 }
 
 const DEFAULT_STATE: PortalState = {
@@ -136,6 +139,7 @@ const DEFAULT_STATE: PortalState = {
   auditLogs: INITIAL_AUDIT_LOGS,
   activity: INITIAL_ACTIVITY,
   calendar: INITIAL_CALENDAR,
+  chatMessages: INITIAL_CHAT_MESSAGES,
 };
 
 interface PortalContextValue extends PortalState {
@@ -267,6 +271,12 @@ interface PortalContextValue extends PortalState {
   addDocumentVersion: (docId: string, changeNote: string, fileSize: string) => void;
   updatePolicyBackup: (policyId: string, backupApprover: string) => void;
   postAnnouncement: (title: string, body: string, scope: Announcement["scope"]) => void;
+  sendChatMessage: (input: {
+    channelType: "global" | "private";
+    recipientId?: string;
+    body: string;
+  }) => void;
+  deleteChatMessage: (id: string) => void;
   setCompanyTheme: (theme: PortalTheme) => void;
   resetDemoData: () => void;
 }
@@ -1446,6 +1456,51 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
             "Announcement",
             "/announcements"
           ),
+        };
+      });
+    },
+
+    sendChatMessage: (input) => {
+      const trimmed = input.body.trim();
+      if (!trimmed) return;
+      if (input.channelType === "private" && !input.recipientId) return;
+      setState((prev) => {
+        const sender =
+          prev.employees.find((e) => e.id === prev.currentUserId) ||
+          prev.employees[0];
+        const existing = prev.chatMessages || INITIAL_CHAT_MESSAGES;
+        const msg: ChatMessage = {
+          id: `msg-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+          channelType: input.channelType,
+          senderId: sender.id,
+          senderName: sender.name,
+          senderRole: sender.role,
+          recipientId: input.channelType === "private" ? input.recipientId : undefined,
+          body: trimmed,
+          timestamp: new Date().toTimeString().slice(0, 5),
+        };
+        return {
+          ...prev,
+          chatMessages: [...existing, msg],
+        };
+      });
+    },
+
+    deleteChatMessage: (id) => {
+      setState((prev) => {
+        const actor =
+          prev.employees.find((e) => e.id === prev.currentUserId) ||
+          prev.employees[0];
+        const existing = prev.chatMessages || INITIAL_CHAT_MESSAGES;
+        return {
+          ...prev,
+          chatMessages: existing.filter((m) => {
+            if (m.id !== id) return true;
+            // Sender can delete own message; Founder can moderate Global messages
+            if (m.senderId === actor.id) return false;
+            if (actor.role === "founder" && m.channelType === "global") return false;
+            return true;
+          }),
         };
       });
     },
