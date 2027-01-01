@@ -65,7 +65,44 @@ export default function FinancePage() {
       </div>
 
       <div className="nvd-card overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-borderbrown-subtle">
+          {visibleRecords.map((rec) => (
+            <div key={rec.id} className="p-4 space-y-2 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-medium text-sm text-cream">{rec.description}</div>
+                  <div className="font-mono text-[11px] text-caramel-light">{rec.reference}</div>
+                </div>
+                <span className="font-mono text-sm font-medium text-cream shrink-0">
+                  {formatCurrency(rec.amount, rec.currency)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-cream-muted">
+                <span>{rec.employeeName || "Company Operations"} · {formatDate(rec.date)}</span>
+                <StatusBadge
+                  tone={
+                    rec.status === "Paid"
+                      ? "success"
+                      : rec.status === "Pending"
+                      ? "warning"
+                      : "info"
+                  }
+                >
+                  {rec.status}
+                </StatusBadge>
+              </div>
+            </div>
+          ))}
+          {visibleRecords.length === 0 && (
+            <div className="p-8 text-center text-sm text-cream-muted">
+              No personal payout records are published for this account yet.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="nvd-table-head">
               <tr>

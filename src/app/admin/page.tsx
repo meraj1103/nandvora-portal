@@ -125,7 +125,39 @@ export default function AdminAuditPage() {
             </p>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-borderbrown-subtle">
+          {policies.map((p) => (
+            <div key={p.id} className="p-4 space-y-2 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="font-medium text-sm text-cream">{p.category}</div>
+                <StatusBadge tone={p.delegatedToManagement ? "info" : "caramel"}>
+                  {p.delegatedToManagement ? "Delegated" : "Founder"}
+                </StatusBadge>
+              </div>
+              <p className="text-cream-dim">{p.notes}</p>
+              <div className="space-y-1 text-cream-muted pt-1">
+                <div><strong className="text-cream">Routine:</strong> {p.routineApprover}</div>
+                <div><strong className="text-cream">Major:</strong> {p.majorApprover}</div>
+                <div>
+                  <strong className="text-cream">Backup:</strong>{" "}
+                  <button
+                    onClick={() => {
+                      setEditingId(p.id);
+                      setBackupVal(p.backupApprover);
+                    }}
+                    className="text-caramel-light hover:underline"
+                  >
+                    {p.backupApprover}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="nvd-table-head">
               <tr>
@@ -194,7 +226,26 @@ export default function AdminAuditPage() {
           <h2 className="font-serif text-xl text-cream">Security Audit Log</h2>
           <p className="text-xs text-cream-dim">{auditLogs.length} recorded administrative events</p>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-borderbrown-subtle">
+          {auditLogs.map((log) => (
+            <div key={log.id} className="p-4 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] text-caramel-light">{log.action}</span>
+                <span className="font-mono text-[10px] text-cream-dim">{log.timestamp}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium text-cream">{log.actor}</span>
+                <RoleBadge role={log.actorRole} />
+              </div>
+              <p className="text-cream-muted">{log.detail}</p>
+              <div className="text-[10px] text-cream-dim">{log.module} · {log.target}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="nvd-table-head">
               <tr>

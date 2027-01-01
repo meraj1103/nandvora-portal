@@ -193,7 +193,7 @@ export default function CourseDetailPage({
             </div>
 
             {currentUser.role !== "founder" && (
-              <div className="min-w-[220px] rounded-xl border border-borderbrown bg-mocha/70 p-4">
+              <div className="w-full lg:w-auto lg:min-w-[220px] rounded-xl border border-borderbrown bg-mocha/70 p-4">
                 <div className="flex items-center justify-between text-xs mb-1.5">
                   <span className="text-cream-muted">Overall Progress</span>
                   <span className="font-semibold text-caramel-light">{course.completionRate}%</span>
@@ -213,7 +213,7 @@ export default function CourseDetailPage({
         </div>
 
         {/* EXACTLY 3 MAIN TABS per PRD v1.2 Section 10.1 */}
-        <div className="flex items-center gap-1 px-4 sm:px-6 bg-mocha overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1 px-3 sm:px-6 bg-mocha">
           {[
             { id: "details" as CourseTab, label: "Course Details", icon: BookOpen },
             { id: "content" as CourseTab, label: "Course Content", icon: Layers },
@@ -230,7 +230,7 @@ export default function CourseDetailPage({
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "flex items-center gap-2 border-b-2 px-4 py-3.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  "flex items-center gap-1.5 sm:gap-2 border-b-2 px-3 sm:px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors",
                   active
                     ? "border-caramel text-caramel-light"
                     : "border-transparent text-cream-muted hover:text-cream"

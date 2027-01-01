@@ -45,7 +45,7 @@ export default function CalendarPage() {
                 <p className="text-xs text-cream-muted">{ev.detail}</p>
               </div>
             </div>
-            <div className="font-mono text-xs text-caramel-light whitespace-nowrap pl-13 sm:pl-0">
+            <div className="font-mono text-xs text-caramel-light whitespace-nowrap sm:pl-0">
               {formatDate(ev.date)}
             </div>
           </div>

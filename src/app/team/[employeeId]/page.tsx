@@ -114,7 +114,7 @@ export default function TeamMemberProfilePage({
             </div>
           </div>
 
-          <div className="rounded-xl border border-borderbrown bg-espresso-dark p-4 text-xs space-y-1.5 min-w-[240px]">
+          <div className="w-full md:w-auto md:min-w-[240px] rounded-xl border border-borderbrown bg-espresso-dark p-4 text-xs space-y-1.5">
             <div className="flex items-center gap-2 text-cream-muted">
               <Mail className="h-3.5 w-3.5 text-caramel-light" />
               <span>{member.email}</span>

@@ -228,7 +228,37 @@ export default function DashboardPage() {
                 Task board <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile Card View (no sideways scroll) */}
+            <div className="md:hidden divide-y divide-borderbrown-subtle">
+              {tasks.slice(0, 4).map((t) => {
+                const overdue = isTaskOverdue(t);
+                return (
+                  <div key={t.id} className="p-4 space-y-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-medium text-sm text-cream">{t.title}</div>
+                        <div className="text-xs text-cream-dim">{t.projectName}</div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <TaskStatusBadge status={t.status} />
+                      {overdue && (
+                        <StatusBadge tone="danger">
+                          <Clock className="h-3 w-3" /> Overdue
+                        </StatusBadge>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-cream-muted pt-1">
+                      <span>{t.assigneeName}</span>
+                      <span>{formatDate(t.deadline)}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="nvd-table-head">
                   <tr>

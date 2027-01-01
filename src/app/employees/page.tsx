@@ -139,7 +139,80 @@ export default function EmployeeManagementPage() {
       )}
 
       <div className="nvd-card overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (no sideways scroll) */}
+        <div className="md:hidden divide-y divide-borderbrown-subtle">
+          {employees.map((emp) => (
+            <div key={emp.id} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <Link
+                    href={`/team/${emp.id}`}
+                    className="font-medium text-cream hover:text-caramel-light transition-colors"
+                  >
+                    {emp.name}
+                  </Link>
+                  <div className="font-mono text-[11px] text-caramel-light truncate">{emp.employeeId}</div>
+                  <div className="text-xs text-cream-dim truncate">{emp.email}</div>
+                </div>
+                <StatusBadge
+                  tone={
+                    emp.status === "Active"
+                      ? "success"
+                      : emp.status === "Invited"
+                      ? "warning"
+                      : "danger"
+                  }
+                >
+                  {emp.status}
+                </StatusBadge>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-cream-muted">
+                <RoleBadge role={emp.role} />
+                <span>{emp.designation}</span>
+                <span className="text-cream-dim">· {emp.teamName}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-borderbrown-subtle">
+                <button
+                  onClick={() => {
+                    setDetailEmp(emp);
+                    setEditRole(emp.role);
+                    setEditDesignation(emp.designation);
+                    setEditTeamId(emp.teamId);
+                  }}
+                  className="nvd-btn-secondary text-xs py-1.5 px-3"
+                >
+                  <Eye className="h-3.5 w-3.5" /> View
+                </button>
+                {emp.activeSessionDevice && perms.canCreateEmployeeDirectly && emp.id !== currentUser.id && (
+                  <button
+                    onClick={() => revokeEmployeeSession(emp.id)}
+                    className="nvd-btn-ghost text-xs py-1.5 px-2.5"
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Revoke
+                  </button>
+                )}
+                {emp.status !== "Inactive" &&
+                  emp.role !== "founder" &&
+                  emp.id !== currentUser.id &&
+                  (perms.canDecideOffboarding || perms.canRecommendOffboarding) && (
+                    <button
+                      onClick={() => {
+                        setOffboardTarget(emp);
+                        setOffboardReason("");
+                      }}
+                      className="nvd-btn-ghost text-xs py-1.5 px-2.5 hover:text-[#ea9a92]"
+                    >
+                      <UserMinus className="h-3.5 w-3.5" />
+                      {perms.canDecideOffboarding ? "Offboard" : "Recommend"}
+                    </button>
+                  )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="nvd-table-head">
               <tr>
