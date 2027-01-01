@@ -49,7 +49,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#171718] flex flex-col items-center justify-center px-4 py-10 sm:px-8">
+    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#171718] flex flex-col items-center justify-center px-4 py-5 sm:px-8 sm:py-10">
       {/* Moody misty monochrome mountain backdrop */}
       <div
         className="pointer-events-none fixed inset-0"
@@ -115,20 +115,20 @@ export default function LoginPage() {
       </svg>
 
       {/* Main Split Frosted-Glass Card */}
-      <div className="relative z-10 w-full max-w-[960px] rounded-[24px] border border-white/15 bg-[#121214]/40 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden grid grid-cols-1 md:grid-cols-12 backdrop-blur-2xl">
-        {/* Left: Frosted Glass Form */}
+      <div className="relative z-10 w-full max-w-[960px] rounded-[22px] sm:rounded-[24px] border border-white/15 bg-[#121214]/40 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden grid grid-cols-1 md:grid-cols-12 backdrop-blur-2xl">
+        {/* Left on Desktop / Bottom on Phone: Frosted Glass Form */}
         <div
-          className="md:col-span-6 p-8 sm:p-11 lg:p-12 flex flex-col justify-center relative"
+          className="order-2 md:order-1 md:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center relative"
           style={{
             background:
               "linear-gradient(115deg, rgba(84,85,88,0.44) 0%, rgba(44,45,48,0.52) 65%, rgba(16,16,18,0.78) 100%)",
           }}
         >
-          <div className="mb-8">
-            <h1 className="text-[28px] font-semibold tracking-tight text-white">
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-[24px] sm:text-[28px] font-semibold tracking-tight text-white">
               Sign in
             </h1>
-            <p className="mt-1.5 text-sm text-white/65">
+            <p className="mt-1 text-xs sm:text-sm text-white/65">
               Continue to your NANDVORA workspace
             </p>
           </div>
@@ -214,8 +214,8 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Right: Interactive Water-Ripple NANDVORA Logo Panel */}
-        <div className="md:col-span-6 relative min-h-[300px] sm:min-h-[380px] md:min-h-[500px] bg-[#060607] overflow-hidden">
+        {/* Right on Desktop / Top on Phone: Interactive Water-Ripple NANDVORA Logo Panel */}
+        <div className="order-1 md:order-2 md:col-span-6 relative h-[230px] sm:h-[300px] md:h-auto md:min-h-[500px] bg-[#060607] overflow-hidden">
           <WaterLogoCanvas src="/img/logo.jpg" />
         </div>
       </div>

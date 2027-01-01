@@ -313,9 +313,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Column */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col overflow-x-hidden">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-borderbrown bg-espresso-dark/90 backdrop-blur-md px-5 sm:px-8 lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[64px] sm:h-[72px] shrink-0 items-center justify-between gap-2 sm:gap-4 border-b border-borderbrown bg-espresso-dark/90 backdrop-blur-md px-3.5 sm:px-8 lg:px-10">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               onClick={() => setMobileOpen(true)}
@@ -412,7 +412,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 px-3.5 py-5 sm:px-8 sm:py-8 lg:px-12 lg:py-10 max-w-[1600px] w-full mx-auto min-w-0">
           {children}
         </main>
       </div>

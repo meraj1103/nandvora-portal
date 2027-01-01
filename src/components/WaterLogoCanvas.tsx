@@ -66,8 +66,8 @@ export function WaterLogoCanvas({
       octx.fillStyle = "#040405";
       octx.fillRect(0, 0, width, height);
 
-      // Fit logo generously so words have maximum dot resolution
-      const pad = Math.min(width, height) * 0.04;
+      // Fit logo generously with minimal margin so smaller lettering gets maximum dot resolution
+      const pad = Math.min(width, height) * 0.025;
       const availW = width - pad * 2;
       const availH = height - pad * 2;
       const imgRatio = img.width / (img.height || 1);
@@ -88,36 +88,63 @@ export function WaterLogoCanvas({
       octx.drawImage(img, dx, dy, drawW, drawH);
       const data = octx.getImageData(0, 0, width, height).data;
 
-      // Fine 3px halftone grid makes lettering crisp and readable while keeping pure dot aesthetic
-      const step = 3;
+      // 2px fine grid + 2x2 max-aware cell sampling keeps thin strokes in SERVICES & tagline crisp
+      const step = 2;
       const nextDots: DotCell[] = [];
 
-      for (let y = step / 2; y < height; y += step) {
-        for (let x = step / 2; x < width; x += step) {
-          const px = Math.floor(x);
-          const py = Math.floor(y);
-          const i = (py * width + px) * 4;
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
+      for (let y = 0; y < height; y += step) {
+        for (let x = 0; x < width; x += step) {
+          let sumR = 0;
+          let sumG = 0;
+          let sumB = 0;
+          let bestR = 0;
+          let bestG = 0;
+          let bestB = 0;
+          let bestEnergy = 0;
+          let count = 0;
 
-          const rawLum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          const maxCh = Math.max(r, g, b);
-          // Use max channel so vivid purple/violet parts (swoosh, ring, "A", "Impact.") stay bright in dots
-          const energy = Math.max(rawLum, (maxCh / 255) * 0.88);
+          for (let oy = 0; oy < step && y + oy < height; oy++) {
+            for (let ox = 0; ox < step && x + ox < width; ox++) {
+              const i = ((y + oy) * width + (x + ox)) * 4;
+              const pr = data[i];
+              const pg = data[i + 1];
+              const pb = data[i + 2];
+              const e = Math.max(
+                (0.299 * pr + 0.587 * pg + 0.114 * pb) / 255,
+                (Math.max(pr, pg, pb) / 255) * 0.92
+              );
+              sumR += pr;
+              sumG += pg;
+              sumB += pb;
+              if (e > bestEnergy) {
+                bestEnergy = e;
+                bestR = pr;
+                bestG = pg;
+                bestB = pb;
+              }
+              count++;
+            }
+          }
 
-          // Skip dark background (outer black & faint inner charcoal) while keeping bright silver & violet strokes crisp
-          if (energy < 0.125) continue;
-          const lum = Math.min(1, Math.pow((energy - 0.1) / 0.85, 0.84));
+          if (bestEnergy < 0.13) continue;
 
-          // Preserve full original logo colors directly in the dots
-          const mr = r;
-          const mg = g;
-          const mb = b;
+          // Blend average + peak pixel so thin letters never break apart between dots
+          const r = Math.round((sumR / count) * 0.35 + bestR * 0.65);
+          const g = Math.round((sumG / count) * 0.35 + bestG * 0.65);
+          const b = Math.round((sumB / count) * 0.35 + bestB * 0.65);
+          const lum = Math.min(1, Math.pow((bestEnergy - 0.1) / 0.86, 0.72));
 
-          // Crisp dot sizing matching the same dotted halftone look
-          const baseRadius = Math.max(0.45, lum * (step * 0.45));
-          nextDots.push({ x, y, baseRadius, lum, r: mr, g: mg, b: mb });
+          // Crisp dot sizing matching the colored dotted halftone look
+          const baseRadius = Math.max(0.45, lum * (step * 0.48));
+          nextDots.push({
+            x: x + step * 0.5,
+            y: y + step * 0.5,
+            baseRadius,
+            lum,
+            r,
+            g,
+            b,
+          });
         }
       }
 
