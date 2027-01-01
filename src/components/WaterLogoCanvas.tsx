@@ -106,9 +106,9 @@ export function WaterLogoCanvas({
           // Use max channel so vivid purple/violet parts (swoosh, ring, "A", "Impact.") stay bright in dots
           const energy = Math.max(rawLum, (maxCh / 255) * 0.88);
 
-          // Skip pure black background while keeping colored logo strokes crisp
-          if (energy < 0.075) continue;
-          const lum = Math.min(1, Math.pow((energy - 0.06) / 0.88, 0.84));
+          // Skip dark background (outer black & faint inner charcoal) while keeping bright silver & violet strokes crisp
+          if (energy < 0.125) continue;
+          const lum = Math.min(1, Math.pow((energy - 0.1) / 0.85, 0.84));
 
           // Preserve full original logo colors directly in the dots
           const mr = r;
