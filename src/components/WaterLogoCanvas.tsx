@@ -102,24 +102,20 @@ export function WaterLogoCanvas({
           const b = data[i + 2];
 
           const rawLum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-          // S-curve contrast boost: sharp bright letters, calm dark background
-          if (rawLum < 0.07) continue;
-          const lum = Math.min(1, Math.pow((rawLum - 0.06) / 0.88, 0.88));
-
-          // Refined monochrome silver-pearl matching the reference artwork
-          // with a very delicate hint of original violet hue where strongly colored
-          const gray = Math.round(lum * 255);
           const maxCh = Math.max(r, g, b);
-          const minCh = Math.min(r, g, b);
-          const sat = maxCh > 0 ? (maxCh - minCh) / maxCh : 0;
-          const colorHint = sat > 0.25 ? 0.24 : 0.06;
+          // Use max channel so vivid purple/violet parts (swoosh, ring, "A", "Impact.") stay bright in dots
+          const energy = Math.max(rawLum, (maxCh / 255) * 0.88);
 
-          const mr = Math.min(255, Math.round(gray * (1 - colorHint) + r * colorHint));
-          const mg = Math.min(255, Math.round(gray * (1 - colorHint) + g * colorHint));
-          const mb = Math.min(255, Math.round(gray * (1 - colorHint) + b * colorHint));
+          // Skip pure black background while keeping colored logo strokes crisp
+          if (energy < 0.075) continue;
+          const lum = Math.min(1, Math.pow((energy - 0.06) / 0.88, 0.84));
 
-          // Crisp dot sizing: bright text forms clean dense dot strokes
+          // Preserve full original logo colors directly in the dots
+          const mr = r;
+          const mg = g;
+          const mb = b;
+
+          // Crisp dot sizing matching the same dotted halftone look
           const baseRadius = Math.max(0.45, lum * (step * 0.45));
           nextDots.push({ x, y, baseRadius, lum, r: mr, g: mg, b: mb });
         }
